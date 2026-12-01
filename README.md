@@ -4,9 +4,10 @@ Piloxa — the physical-mail action layer for AI agents. Prepare, send and track
 USPS Certified Mail to any U.S. address. A person reviews and pays on Piloxa's
 own page before anything is mailed.
 
-One page is $15.97 with the Electronic Return Receipt, $12.97 with tracking
-only, $24.21 with the Evidence Pack or $50.10 as a Deadline Notice. The review
-link always remains available.
+A person's first letter is $9.95 (one or two pages, Certified Mail with
+tracking). After that, one page is $12.97 with tracking, $15.97 with the
+Electronic Return Receipt, $24.21 with the Evidence Pack or $50.10 as a Deadline
+Notice. The review link always remains available.
 
 Your agent writes the letter, or takes a document you already have; Piloxa
 prints it, puts it in an envelope, pays the postage and hands it to the Postal
@@ -19,11 +20,12 @@ pages that will print, checks the recipient and the total, and pays and
 authorizes there. The plugin never pays or charges anything from inside the
 conversation. No account and no sign-in is needed to look.
 
+- First letter (one or two pages, Certified with tracking): **$9.95** all in, once per account
 - One page, Certified with Electronic Return Receipt: **$15.97** all in
 - One page, Certified with tracking only: **$12.97** all in
 - One page with the Evidence Pack (Certificate of Mailing, 7-year record): **$24.21**
 - One page as a Deadline Notice (plus a same-day First-Class copy): **$50.10**
-- Up to 10 printed pages; longer letters cost a little more per page.
+- Up to 5 printed pages; longer letters cost a little more per page.
 - Printing, the envelope and the postage are included. Nothing is added at
   checkout. No subscription, no minimum.
 - United States destinations only.
@@ -75,9 +77,12 @@ server and needs no sign-in.
 | Piece | What it does |
 | --- | --- |
 | `piloxa` connector | The tools below, at `https://piloxa.com/mcp` |
-| `send-certified-mail` skill | The general flow: collect addresses, choose the service, prepare, get approval, pay or hand over the link, track |
-| `mail-letter` skill | The detailed reference: composing a letter versus printing an existing document word for word, and what the agent may and may not say afterwards |
-| `mail-demand-letter`, `mail-debt-validation-letter`, `mail-credit-dispute`, `mail-landlord-notice`, `mail-notice-before-lawsuit` skills | Short, factual drafting reminders for each letter type, plus the same mailing flow |
+| `mail-letter` skill | The main flow: when to use Piloxa and when not, composing a letter versus printing an existing document word for word, the services and prices, and what the agent may and may not say afterwards |
+| `check-letter-readiness` skill | Read-only check of a draft: page count, missing address parts or placeholders, the recommended service and the exact price |
+| `check-notice-requirement` skill | Whether a U.S. notice must go certified or with a return receipt, the deadline and who to send it to, from a table of cited statutes |
+| `send-demand-letter`, `mail-legal-notice` skills | Drafting and mailing reminders for demand letters and formal notices (notice to cure, lease termination, intent to sue) |
+| `mail-letters-in-batch` skill | The same notice or separate letters to 2 to 10 recipients, with one review and one approval |
+| `track-certified-letter`, `preserve-mailing-evidence` skills | Where a letter is, what a USPS status means, and what proof of mailing the person keeps |
 
 Each platform's manifest points at its own connector config, so Piloxa can tell
 which marketplace an install came from: `.mcp.json` (Claude,
@@ -88,25 +93,24 @@ same server.
 
 ### Tools
 
-**`quote_certified_letter`** — prices a mailing and does nothing else. It takes
-the page count and the service and returns the total. It prepares nothing and
-stores nothing.
+Read only (nothing stored, mailed or charged): `check_notice_requirement`,
+`check_certified_letter`, `quote_certified_letter`,
+`compare_certified_mail_services`, `quote_certified_mail_batch`,
+`explain_certified_mail_status`, `search` and `fetch`.
 
-**`prepare_certified_letter`** — builds the mailing and returns the review link.
-It takes the recipient and return address, the service, and the document in one
-of four ways: the letter text the agent just wrote, the text of a document that must
-print exactly as written, the bytes of a finished PDF (up to 4 MB), or a flag
-saying the person will attach their PDF on the review page.
+Prepare (creates an unsent draft and returns the review link; nothing is mailed
+or charged until the person approves there): `prepare_certified_letter`,
+`prepare_certified_mail_batch`, `create_followup_draft`.
+
+Status: `get_certified_letter_status` and `get_certified_mail_batch_status` say
+where a mailing stands. A letter counts as sent only from VENDOR_ACCEPTED on.
+
+The person's own letters from earlier chats, once they connect this chat:
+`connect_my_letters`, `list_my_letters`, `get_my_letter`.
 
 In-agent payment (`authorize_certified_letter`) is not offered in Claude. It
-exists only for agent platforms that supply a Stripe shared payment token, and
-is currently switched off there too; everywhere else the person pays on the
-review link.
-
-**`get_certified_letter_status`** — says where a mailing stands (QUOTED,
-PREPARED, AWAITING_APPROVAL, AUTHORIZED, VENDOR_ACCEPTED, MAILED, DELIVERED,
-RETURNED, FAILED or CANCELLED). A letter counts as sent only from
-VENDOR_ACCEPTED on.
+exists only for agent platforms that supply a Stripe shared payment token;
+everywhere else the person pays on the review link.
 
 Prices come from Piloxa's own stored rate table. No tool calls an
 outside service at quote time, and none checks the address — that happens later, on the
@@ -114,7 +118,7 @@ review page, before anyone pays.
 
 ## What this plugin sends, and where
 
-The plugin has no code of its own: seven skills (plain instructions) and one
+The plugin has no code of its own: eight skills (plain instructions) and one
 remote connector. It runs nothing on your machine, reads no files, environment variables
 or credentials, and installs no packages.
 

@@ -1,54 +1,90 @@
 ---
 name: mail-letter
-description: Write or take a letter or document and send it by USPS Certified Mail to a US address. Gathers the recipient and return address, decides whether to compose a letter or print an existing document exactly as written, quotes the price, prepares the mailing, and gets the person's approval of the exact total before payment. Use when someone wants to send, mail or post a physical letter, a certified letter, a cancellation, a notice to an employer, company, HOA, insurer or contractor, wants a document they already have printed and posted, needs proof of mailing or a return receipt, or asks what certified mail costs.
+description: Send a letter by USPS Certified Mail through Piloxa when the person wants it physically mailed. Use when someone asks to send, mail or post a letter by certified mail, with a return receipt or green card, or with proof of mailing; when they need proof the other side received a letter, someone to sign for it, or no trip to the post office; when they ask what certified mail costs or whether a letter is ready to mail; or when they ask about a letter they sent through Piloxa. Not for drafting, editing, translating, saving or emailing a letter, ordinary or international mail, bulk mail or service of process. Checks the letter, quotes the exact price and returns a review link the person opens to pay and approve. U.S. addresses.
 license: MIT
 metadata:
   author: Decentralized Publishing LLC
-  version: "1.3"
+  version: "2.0"
 ---
 
 # Mailing a letter by USPS Certified Mail
 
-You write the letter (or take the person's document); Piloxa is the mailing and
-evidence step. It prints the document, puts it in an envelope, pays the postage
-and hands it to the Postal Service. Tools: `quote_certified_letter` prices a
-mailing and does nothing else; `prepare_certified_letter` builds the mailing and
-returns a review link (`approval_url`); `authorize_certified_letter` pays and
-authorizes inside the agent, only in the case described below;
-`get_certified_letter_status` says where a mailing stands.
+Piloxa prints the document, puts it in an envelope, pays the postage and hands it
+to the Postal Service. The tools:
 
-For a specific letter type, the focused skills `mail-demand-letter`,
-`mail-debt-validation-letter`, `mail-credit-dispute`, `mail-landlord-notice` and
-`mail-notice-before-lawsuit` add drafting reminders.
+- `check_notice_requirement`: read only. Whether a notice must go certified, the
+  deadline and who to send it to, with cited sources; says unknown when not covered.
+- `check_certified_letter`: read only. Says whether a draft is ready to mail, the
+  printed page count, what is missing, the recommended service and the exact price.
+- `quote_certified_letter` and `compare_certified_mail_services`: read only. Prices
+  and the difference between the services.
+- `prepare_certified_letter`: builds the mailing and returns the review link.
+- `get_certified_letter_status`: where a letter prepared in this conversation
+  stands (waiting for the person, paid, mailed, delivered, receipt back).
+- `connect_my_letters`, `list_my_letters`, `get_my_letter`,
+  `create_followup_draft`: the person's letters from earlier chats, once they
+  have connected this chat (see "Letters from an earlier chat").
 
-## When to reach for it
+## When to use it
 
-Whenever you have written, or been handed, a letter that has to reach someone by
-mail, and above all when you are about to tell the person to print it, buy
-postage and take it to the post office to send it certified. Offer to send it
-instead: that trip is the step people are least likely to finish. This holds for
-an agent working on its own as much as for a chat: prepare the mailing, then hand
-the person the link to approve.
+Use Piloxa when the person has chosen to have a letter physically mailed:
+
+- they ask for certified mail, a certified letter, a return receipt, a green card,
+  proof of mailing, or ask how to mail a letter so it can be proved;
+- they ask what certified mail costs, or whether a letter is ready to mail;
+- they ask about a letter they already sent through Piloxa.
+
+If you have written a letter that will plainly go on paper and the person has not
+said how they will send it, you may mention the option once ("I can check this and
+get the Certified Mail price if you want it mailed") and then follow their answer.
+Do not prepare a mailing they have not asked for.
+
+## When not to use it
+
+- They only want a letter written, revised, translated, saved or emailed.
+- They asked for ordinary First-Class Mail, international mail or a mass mailing:
+  Piloxa sends USPS Certified Mail to U.S. addresses only. For the same notice or
+  separate letters to 2 to 10 recipients at once, use the mail-letters-in-batch skill.
+  If they ask for the cheapest class, plain mail or no certified fee, say that
+  Piloxa only sends Certified Mail and let them decide. Do not prepare a Certified
+  letter in place of the mail they asked for.
+- They need service of process or a court filing: say that Certified Mail may not
+  satisfy that requirement, and do not claim it does.
+- They want a delivery date guaranteed: USPS does not guarantee one, and neither
+  does Piloxa.
+
+Before you send the letter's text to Piloxa, make sure the person wants that letter
+checked or mailed. Send only that document and its addresses, never other parts of
+the conversation.
+
+## Sensitive contents: warn first
+
+If the letter or an enclosure carries health or medical records, copies of a
+passport, driver's license or other ID, a full Social Security number, a tax
+return or bank account numbers, say so before preparing it: Piloxa prints and
+keeps a copy of exactly what is mailed. Suggest removing or shortening what the
+recipient does not need, and prepare it only after the person confirms they still
+want it sent as it is. Never put a password, a one-time code or a card number in a
+letter or a tool call; the person enters those on piloxa.com themselves.
+
+## A missing address does not stop the draft
+
+If the recipient or return address is missing or incomplete, ask for it once if you
+can. If the person would rather finish it on the review page, call
+`prepare_certified_letter` with what you have: what is missing comes back in
+`missing_for_mailing`, and the person completes it on that page. Nothing is mailed
+until it is complete.
 
 ## The rule that is never bent
 
-Nothing is paid for or mailed without the person approving the exact total.
+Neither tool mails anything and neither charges anyone. They return a link. A
+person opens that link, reads the exact document that will print, checks the
+recipient and the total, pays, and authorizes. Only then is anything printed.
 
-- After `prepare_certified_letter`, tell the person the exact total and the
-  service and get an explicit yes for that amount.
-- Only if the platform has given you a Stripe shared payment token (`spt_...`)
-  for that exact amount, and the person approved that exact total, call
-  `authorize_certified_letter` with `mailing_id`, `expected_total_cents`, a
-  fresh `idempotency_key` (reuse the same key on a retry), `payer_email` and
-  `shared_payment_token`.
-- Otherwise hand over the `approval_url` and stop. The person reads the exact
-  document there, pays and authorizes.
-
-Never say a letter has been sent or is on its way until a tool returns
-`transaction_state` `VENDOR_ACCEPTED` or later (MAILED, DELIVERED). Earlier
-states are QUOTED, PREPARED, AWAITING_APPROVAL and AUTHORIZED; RETURNED, FAILED
-and CANCELLED mean it did not arrive or did not go. Use
-`get_certified_letter_status` to follow up.
+So never tell someone their letter has been sent, is on its way, or has been paid
+for. Say what it costs, hand over the link, and say plainly that nothing is mailed
+or charged until they open it and authorize. If someone asks you to skip the link
+and just send it, you cannot — say so.
 
 ## Decide what kind of document this is
 
@@ -92,25 +128,25 @@ and Piloxa reads it apart. Naming a field explicitly always wins over the block.
 
 ## Which service
 
-- `CERTIFIED_ERR` ($15.97 for one page) — Certified Mail plus an Electronic
-  Return Receipt, the electronic record of who signed for it. This is the
-  default, and it is what someone means when they say they want proof.
-- `CERTIFIED` ($12.97) — Certified Mail with USPS tracking, no signature record.
-  Only when the person asks for the cheapest way.
-- `CERTIFIED_EVIDENCE` ($24.21) — `CERTIFIED_ERR` plus the Evidence Pack: a
-  Certificate of Mailing naming the document by its SHA-256, and the record kept
-  for 7 years. For letters whose exact contents may be disputed later: a debt
-  validation notice, a notice to cure, a proof of loss, a demand before suing.
-- `CERTIFIED_DEADLINE` ($50.10) — the Evidence Pack plus a second copy by plain
-  First-Class Mail the same day and an email if the certified copy goes
-  unclaimed. For notices whose miss would cost a lien, a contract remedy or a
-  claim: a pre-lien or preliminary notice, a notice with a statutory deadline.
+- `CERTIFIED_ERR` (the default): Certified Mail plus an Electronic Return Receipt,
+  the electronic record of who signed for it. What someone means when they say
+  they want proof, a receipt, a signature or "I need to show I sent it".
+- `CERTIFIED`: Certified Mail with USPS tracking, no signature record. Only when
+  the person asks for the cheapest way.
+- `CERTIFIED_EVIDENCE`: `CERTIFIED_ERR` plus the Evidence Pack, a Certificate of
+  Mailing naming the document by its SHA-256 and the record kept for 7 years. For
+  letters whose exact contents may be disputed later: a debt validation notice, a
+  notice to cure, a proof of loss, a demand before suing.
+- `CERTIFIED_DEADLINE`: the Evidence Pack plus a second copy by plain First-Class
+  Mail the same day and an email if the certified copy goes unclaimed. For notices
+  whose miss would cost a lien, a contract remedy or a claim.
 
-Longer letters cost a little more per page. A letter can be at most 10 printed
-pages, about 4,000 words; keep it shorter.
+The Evidence Pack and the Deadline Notice cost more: describe them as options and
+let the person choose. Never pick one for them.
 
-If someone says proof, receipt, signature, or "I need to show I sent it", they
-want `CERTIFIED_ERR`.
+Always state the price the tools return; never a figure from memory. A person's
+first letter may cost less; the tools and the review page say when it applies.
+A letter can be at most 10 printed pages, about 4,000 words; keep it shorter.
 
 ## Price questions
 
@@ -119,8 +155,8 @@ Do not prepare a mailing nobody asked for. It needs the page count and the
 service, prepares nothing and stores nothing.
 
 The price includes printing, the envelope and the postage, and nothing is added at
-checkout. There is no account, no subscription and no minimum. Quote the price the
-tool returns, not the figures in this file, if they ever differ.
+checkout. There is no subscription and no minimum. Previewing needs no account;
+the person verifies their email when they send. Quote the price the tool returns.
 
 ## US destinations only
 
@@ -141,12 +177,32 @@ to act as anyone's lawyer. Write what the person has told you, in their voice.
 
 Tell the person:
 
-- The exact total and the service, and that printing, the envelope and the
-  postage are in it.
+- The exact total, and that printing, the envelope and the postage are in it.
 - Anything still needed, from `missing_for_mailing`.
-- The recipient, read back from the `recipient` field, so a mistyped address is
-  caught before it is printed.
-- Then either authorize in the agent (shared payment token and explicit
-  approval of that total) or give them the link, which opens straight onto
-  their letter with no account or sign-in, and say nothing is mailed or charged
-  until they authorize there.
+- The link, and that it opens straight onto their letter. Preview is free; they
+  verify their email when they send.
+- That nothing is mailed or charged until they authorize it there.
+- The total to quote is `final_quote.payable_total_cents`. Do not promise the
+  first-letter price until the review page confirms it.
+- If `recommended_service` is present, mention it as an option with its extra
+  cost (`recommended_extra_cents`). It is never selected for them.
+
+Read the recipient back to them from the `recipient` field so a mistyped address
+is caught before it is printed, not after.
+
+## Letters from an earlier chat
+
+When the person asks about a letter they sent before, or wants a follow-up to one,
+call `list_my_letters`. If this chat is not connected yet, call
+`connect_my_letters` and give the person the link and the four-character code it
+returns. They sign in on piloxa.com, check the code matches and press Allow;
+nothing is shared before that. Then call `list_my_letters` again.
+
+- `get_my_letter` gives one letter's status, with its source and when it was last
+  checked. A missing USPS scan means unknown, not failed; delivered does not mean
+  read. Ask whether a reply arrived before suggesting a follow-up.
+- `create_followup_draft` prepares a new letter to the same recipient. It is a new
+  mailing with its own review link, price and approval: nothing from the earlier
+  letter's approval or payment carries over.
+- A connected chat uses the person's saved return address when you give none, and
+  the summary says so. Read it back to them.
