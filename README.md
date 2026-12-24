@@ -1,34 +1,23 @@
-# Piloxa: Certified Mail for Claude, Cursor and Grok
+# Piloxa · USPS Certified Mail for AI assistants
 
-Piloxa — the physical-mail action layer for AI agents. Prepare, send and track
-USPS Certified Mail to any U.S. address. A person reviews and pays on Piloxa's
-own page before anything is mailed.
+Prepare a letter, review the exact printed pages and price, then follow the mailing through USPS. Piloxa supports U.S. destinations. A person must approve the mailing and total before fulfillment.
 
-A person's first letter is $9.95 (one or two pages, Certified Mail with
-tracking). After that, one page is $12.97 with tracking, $15.97 with the
-Electronic Return Receipt, $24.21 with the Evidence Pack or $50.10 as a Deadline
-Notice. The review link always remains available.
+[Walk through a fictional mailing](REVIEW-EXAMPLE.md) · [Install](#install) · [Check privacy](#privacy)
 
-Your agent writes the letter, or takes a document you already have; Piloxa
-prints it, puts it in an envelope, pays the postage and hands it to the Postal
-Service, with USPS tracking and an optional **Electronic Return Receipt** — the
-electronic record of who signed for it.
+## Know what happened
 
-**Nothing is paid for or mailed until a person approves the exact total.**
-In Claude, payment happens only on the review link: the person reads the exact
-pages that will print, checks the recipient and the total, and pays and
-authorizes there. The plugin never pays or charges anything from inside the
-conversation. No account and no sign-in is needed to look.
+| Stage | What you can say |
+| --- | --- |
+| Quote | This is the estimated price for the selected service. |
+| Draft | There is a review link. No mailing has been ordered by preparing it. |
+| Order accepted | The fulfillment provider has accepted the job. Check separately for USPS acceptance. |
+| Carrier event | Report the event and timestamp shown in tracking. Avoid inferring who read the letter. |
 
-- First letter (one or two pages, Certified with tracking): **$9.95** all in, once per account
-- One page, Certified with Electronic Return Receipt: **$15.97** all in
-- One page, Certified with tracking only: **$12.97** all in
-- One page with the Evidence Pack (Certificate of Mailing, 7-year record): **$24.21**
-- One page as a Deadline Notice (plus a same-day First-Class copy): **$50.10**
-- Up to 5 printed pages; longer letters cost a little more per page.
-- Printing, the envelope and the postage are included. Nothing is added at
-  checkout. No subscription, no minimum.
-- United States destinations only.
+In Claude, payment and authorization happen on Piloxa’s review page. Check the recipient, address, service, pages and total there. If anything changes, review the new version before authorizing. If the result is uncertain, look up the existing order before retrying.
+
+## Prices and scope
+
+Check the current quote and final review total before payment. [Review the service options](https://piloxa.com). Printing and postage are included. Documents are limited to five printed pages.
 
 ## Install
 
@@ -161,8 +150,7 @@ together as one mailing record.
 ## Limits
 
 - United States addresses only.
-- Certified Mail proves mailing and delivery, not the contents of the envelope.
-  That is why Piloxa keeps the exact document alongside the record.
+- Use the carrier record for mailing and delivery events. Use the saved print copy to check what the envelope contained.
 - Piloxa is a mailing and record-keeping service, not a law firm, and gives no
   legal advice.
 
