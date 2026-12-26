@@ -4,6 +4,14 @@ Prepare a letter, review the exact printed pages and price, then follow the mail
 
 [Walk through a fictional mailing](REVIEW-EXAMPLE.md) · [Install](#install) · [Check privacy](#privacy)
 
+## Does the carrier have the letter yet?
+
+`python3 review/example.py`
+
+A partner can accept a job before the carrier receives the letter. Another order’s delivery scan is ignored. A changed address requires a new review.
+
+[Reproduce the checks](review/RESULTS.md) · [GitHub runs](https://github.com/Piloxa/piloxa-plugin/actions)
+
 ## Know what happened
 
 | Stage | What you can say |
